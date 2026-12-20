@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Fleetwise — Taxi Business Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">F</div><div><strong>Fleetwise</strong><small>BUSINESS MANAGER</small></div></div>
+    <div class="workspace-label">WORKSPACE</div>
+    <nav id="mainNav" aria-label="Main navigation">
+      <button class="nav-item active" data-page="overview"><span>◫</span>Overview</button>
+      <button class="nav-item" data-page="bookings"><span>▤</span>Bookings</button>
+      <button class="nav-item" data-page="revenue"><span>↗</span>Revenue</button>
+      <button class="nav-item" data-page="expenses"><span>↘</span>Expenses</button>
+      <button class="nav-item" data-page="drivers"><span>♙</span>Drivers</button>
+      <button class="nav-item" data-page="vehicles"><span>▣</span>Vehicles</button>
+      <button class="nav-item" data-page="clients"><span>▥</span>Corporate clients</button>
+      <button class="nav-item" data-page="reports"><span>▦</span>Reports</button>
+      <button class="nav-item" data-page="settings"><span>⚙</span>Settings</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="help-card"><div class="help-icon">?</div><strong>Need a hand?</strong><p>Keep your fleet and finances in sync.</p><button class="text-button" data-goto="settings">Manage your data →</button></div><div class="profile"><div class="avatar">AJ</div><div><strong>Business Admin</strong><small>Delhi NCR</small></div><span class="profile-dot"></span></div></div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="top-left"><button class="icon-button mobile-menu" id="menuToggle" aria-label="Toggle menu">☰</button><div><div class="eyebrow">FLEET OVERVIEW</div><h1 id="pageTitle">Overview</h1></div></div>
+      <div class="top-actions">
+        <span class="today-label" id="todayLabel"></span>
+        <select id="dateRange" class="date-select" aria-label="Date range"><option value="month">This Month</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="week">This Week</option><option value="lastMonth">Last Month</option><option value="all">All Time</option></select>
+        <button class="icon-button" id="notificationBtn" title="Notifications">♧</button>
+        <button class="primary-button" id="addBookingTop">＋ Add booking</button>
+      </div>
+    </header>
+
+    <section class="page-view active" id="page-overview">
+      <div class="welcome-row"><div><h2>Good business starts with a clear view.</h2><p>Here’s what’s happening across your taxi operations.</p></div><span class="sample-pill"><i></i> Sample data</span></div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="content-grid two-col">
+        <article class="panel chart-panel"><div class="panel-head"><div><h3>Revenue vs expenses</h3><p>Monthly financial performance</p></div><span class="legend-note">Last 6 months</span></div><div class="chart-wrap"><canvas id="financeChart"></canvas></div></article>
+        <article class="panel chart-panel"><div class="panel-head"><div><h3>Booking trends</h3><p>Bookings by status</p></div><span class="legend-note">Last 7 days</span></div><div class="chart-wrap"><canvas id="bookingChart"></canvas></div></article>
+      </div>
+      <div class="content-grid two-col">
+        <article class="panel chart-panel"><div class="panel-head"><div><h3>Revenue by category</h3><p>Completed booking revenue</p></div></div><div class="donut-layout"><div class="donut-wrap"><canvas id="categoryChart"></canvas></div><div class="category-legend" id="categoryLegend"></div></div></article>
+        <article class="panel"><div class="panel-head"><div><h3>Fleet availability</h3><p>Current vehicle status</p></div><button class="text-button" data-goto="vehicles">View fleet →</button></div><div id="fleetSummary" class="fleet-summary"></div></article>
+      </div>
+      <div class="content-grid two-col">
+        <article class="panel"><div class="panel-head"><div><h3>Recent bookings</h3><p>Latest activity in your business</p></div><button class="text-button" data-goto="bookings">All bookings →</button></div><div class="table-wrap"><table><thead><tr><th>Booking</th><th>Customer</th><th>Trip type</th><th>Amount</th><th>Status</th></tr></thead><tbody id="recentBookings"></tbody></table></div></article>
+        <article class="panel"><div class="panel-head"><div><h3>Recent expenses</h3><p>Latest recorded costs</p></div><button class="text-button" data-goto="expenses">All expenses →</button></div><div class="table-wrap"><table><thead><tr><th>Expense</th><th>Category</th><th>Date</th><th>Amount</th></tr></thead><tbody id="recentExpenses"></tbody></table></div></article>
+      </div>
+      <article class="panel"><div class="panel-head"><div><h3>Corporate outstanding</h3><p>Payments waiting to be collected</p></div><button class="text-button" data-goto="clients">Manage clients →</button></div><div id="outstandingList" class="outstanding-list"></div></article>
+    </section>
+
+    <section class="page-view" id="page-bookings">
+      <div class="section-intro"><div><h2>Bookings</h2><p>Manage every trip from request to completion.</p></div><button class="primary-button" data-modal="booking">＋ Add booking</button></div>
+      <div class="toolbar"><input class="search-input" id="bookingSearch" placeholder="Search ID, customer, route or driver…"><select id="bookingStatusFilter"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Ongoing</option><option>Completed</option><option>Cancelled</option></select><select id="bookingTypeFilter"><option value="">All trip types</option><option>Corporate</option><option>Local</option><option>Airport</option><option>Outstation</option></select><button class="secondary-button" id="exportBookings">↓ Export CSV</button></div>
+      <article class="panel"><div class="table-wrap"><table><thead><tr><th>Booking ID / Date</th><th>Customer</th><th>Route</th><th>Trip type</th><th>Vehicle / Driver</th><th>Amount</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody id="bookingsTable"></tbody></table></div><div class="table-foot" id="bookingCount"></div></article>
+    </section>
+
+    <section class="page-view" id="page-revenue">
+      <div class="section-intro"><div><h2>Revenue</h2><p>Track income, collections and pending payments.</p></div><button class="primary-button" data-modal="revenue">＋ Add income</button></div>
+      <div class="mini-kpis" id="revenueKpis"></div>
+      <div class="toolbar"><input class="search-input" id="revenueSearch" placeholder="Search client or transaction…"><select id="revenueStatusFilter"><option value="">All payment statuses</option><option>Paid</option><option>Pending</option><option>Partially Paid</option></select><button class="secondary-button" id="exportRevenue">↓ Export CSV</button></div>
+      <article class="panel"><div class="table-wrap"><table><thead><tr><th>Transaction</th><th>Date</th><th>Client</th><th>Booking</th><th>Category</th><th>Amount</th><th>Method</th><th>Status</th><th></th></tr></thead><tbody id="revenueTable"></tbody></table></div></article>
+    </section>
+
+    <section class="page-view" id="page-expenses">
+      <div class="section-intro"><div><h2>Expenses</h2><p>Understand where your operating costs are going.</p></div><button class="primary-button" data-modal="expense">＋ Add expense</button></div>
+      <div class="mini-kpis" id="expenseKpis"></div>
+      <div class="toolbar"><input class="search-input" id="expenseSearch" placeholder="Search category, vehicle or description…"><select id="expenseCategoryFilter"><option value="">All categories</option></select><button class="secondary-button" id="exportExpenses">↓ Export CSV</button></div>
+      <article class="panel"><div class="table-wrap"><table><thead><tr><th>Expense ID</th><th>Date</th><th>Category</th><th>Vehicle / Driver</th><th>Description</th><th>Amount</th><th></th></tr></thead><tbody id="expensesTable"></tbody></table></div></article>
+    </section>
+
+    <section class="page-view" id="page-drivers">
+      <div class="section-intro"><div><h2>Drivers</h2><p>Your driver directory and trip performance.</p></div><button class="primary-button" data-modal="driver">＋ Add driver</button></div>
+      <div class="mini-kpis" id="driverKpis"></div>
+      <article class="panel"><div class="table-wrap"><table><thead><tr><th>Driver</th><th>Phone</th><th>Assigned vehicle</th><th>Trips</th><th>Revenue generated</th><th>Payments</th><th>Status</th><th></th></tr></thead><tbody id="driversTable"></tbody></table></div></article>
+    </section>
+
+    <section class="page-view" id="page-vehicles">
+      <div class="section-intro"><div><h2>Vehicles</h2><p>Monitor fleet availability and document expiries.</p></div><button class="primary-button" data-modal="vehicle">＋ Add vehicle</button></div>
+      <div class="mini-kpis" id="vehicleKpis"></div>
+      <article class="panel"><div class="table-wrap"><table><thead><tr><th>Registration</th><th>Model</th><th>Vehicle type</th><th>Fuel</th><th>Assigned driver</th><th>Insurance expiry</th><th>EMI / month</th><th>Status</th><th></th></tr></thead><tbody id="vehiclesTable"></tbody></table></div></article>
+    </section>
+
+    <section class="page-view" id="page-clients">
+      <div class="section-intro"><div><h2>Corporate clients</h2><p>Manage contracts, billing cycles and client balances.</p></div><button class="primary-button" data-modal="client">＋ Add client</button></div>
+      <div class="mini-kpis" id="clientKpis"></div>
+      <article class="panel"><div class="table-wrap"><table><thead><tr><th>Company</th><th>Contact</th><th>Phone / Email</th><th>Contract period</th><th>Billing</th><th>Revenue</th><th>Outstanding</th><th>Status</th><th></th></tr></thead><tbody id="clientsTable"></tbody></table></div></article>
+    </section>
+
+    <section class="page-view" id="page-reports">
+      <div class="section-intro"><div><h2>Reports</h2><p>Export business summaries for your records.</p></div></div>
+      <div class="report-grid" id="reportGrid"></div>
+    </section>
+
+    <section class="page-view" id="page-settings">
+      <div class="section-intro"><div><h2>Settings & data</h2><p>Your data is stored locally in this browser.</p></div></div>
+      <div class="settings-grid">
+        <article class="panel settings-card"><div class="settings-icon">⇧</div><h3>Backup your data</h3><p>Download a complete JSON backup of bookings, revenue, expenses, drivers, vehicles and clients.</p><button class="primary-button" id="backupBtn">Download JSON backup</button></article>
+        <article class="panel settings-card"><div class="settings-icon">⇩</div><h3>Restore a backup</h3><p>Restore a previously exported Fleetwise JSON file. This replaces the current local data.</p><label class="secondary-button file-button">Choose backup file<input type="file" id="restoreInput" accept=".json,application/json" hidden></label></article>
+        <article class="panel settings-card"><div class="settings-icon">▤</div><h3>Import bookings CSV</h3><p>Import rows using the dashboard's booking CSV column names. Existing records are retained.</p><label class="secondary-button file-button">Import CSV<input type="file" id="importCsvInput" accept=".csv,text/csv" hidden></label></article>
+        <article class="panel settings-card"><div class="settings-icon">✧</div><h3>Sample data</h3><p>Load a realistic Delhi NCR demo fleet and example business activity. Sample records are clearly labelled.</p><button class="secondary-button" id="reloadDemoBtn">Reload sample data</button></article>
+        <article class="panel settings-card danger-card"><div class="settings-icon">⌫</div><h3>Clear all data</h3><p>Permanently remove all dashboard records from this browser. Export a backup first if needed.</p><button class="danger-button" id="clearDataBtn">Clear all data</button></article>
+        <article class="panel settings-card"><div class="settings-icon">ⓘ</div><h3>About this dashboard</h3><p><strong>Fleetwise · Taxi Business Manager</strong><br>Frontend demo built with HTML, CSS, JavaScript, Chart.js and LocalStorage. Currency: INR (₹).</p><span class="muted small">No backend or paid APIs required.</span></article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" aria-hidden="true"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><div class="eyebrow">FLEETWISE RECORD</div><h2 id="modalTitle">Add record</h2></div><button class="icon-button" id="closeModal" aria-label="Close">✕</button></div><form id="recordForm"><div class="form-grid" id="formFields"></div><div class="modal-actions"><button type="button" class="secondary-button" id="cancelModal">Cancel</button><button type="submit" class="primary-button">Save record</button></div></form></section></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>
